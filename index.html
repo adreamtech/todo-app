@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo - 待办清单</title>
+    <style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 40px 16px;
+}
+
+.container {
+    width: 100%;
+    max-width: 580px;
+}
+
+/* Header */
+.header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+.header h1 {
+    color: #fff;
+    font-size: 36px;
+    font-weight: 800;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    letter-spacing: 2px;
+}
+.header p {
+    color: rgba(255,255,255,0.8);
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+/* Input Card */
+.input-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    margin-bottom: 20px;
+}
+
+.input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.input-row input[type="text"] {
+    flex: 1;
+    padding: 12px 16px;
+    border: 2px solid #e8e8f0;
+    border-radius: 12px;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input-row input[type="text"]:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102,126,234,0.15);
+}
+
+.input-row .add-btn {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    white-space: nowrap;
+}
+.input-row .add-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+}
+.input-row .add-btn:active {
+    transform: translateY(0);
+}
+
+/* Options Row */
+.options-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.options-row label {
+    font-size: 13px;
+    color: #888;
+    font-weight: 500;
+}
+
+.options-row input[type="date"] {
+    padding: 6px 10px;
+    border: 2px solid #e8e8f0;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+    color: #555;
+    transition: border-color 0.2s;
+}
+.options-row input[type="date"]:focus {
+    border-color: #667eea;
+}
+
+.options-row select {
+    padding: 6px 10px;
+    border: 2px solid #e8e8f0;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+    color: #555;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+.options-row select:focus {
+    border-color: #667eea;
+}
+
+/* Custom tag input */
+.tag-input-wrap {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+.tag-input-wrap input {
+    width: 80px;
+    padding: 6px 8px;
+    border: 2px solid #e8e8f0;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+.tag-input-wrap input:focus {
+    border-color: #667eea;
+}
+.tag-input-wrap .tag-add-btn {
+    padding: 4px 10px;
+    background: #f0f0f5;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    color: #667eea;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+.tag-input-wrap .tag-add-btn:hover {
+    background: #e0e0f0;
+}
+
+/* Filter bar */
+.filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.filter-btn {
+    padding: 6px 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+    backdrop-filter: blur(4px);
+}
+.filter-btn:hover {
+    background: rgba(255,255,255,0.25);
+}
+.filter-btn.active {
+    background: #fff;
+    color: #667eea;
+    border-color: #fff;
+    font-weight: 700;
+}
+
+/* Stats bar */
+.stats-bar {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    color: rgba(255,255,255,0.85);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* Task List */
+.task-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.3s;
+    animation: slideIn 0.3s ease;
+    position: relative;
+}
+.task-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.1);
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Priority stripe */
+.task-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+}
+.task-item.priority-high::before { background: #ff6b6b; }
+.task-item.priority-medium::before { background: #ffa940; }
+.task-item.priority-low::before { background: #52c41a; }
+
+/* Checkbox */
+.checkbox {
+    width: 24px;
+    height: 24px;
+    border: 2.5px solid #d0d5dd;
+    border-radius: 50%;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s;
+    margin-top: 1px;
+}
+.checkbox:hover { border-color: #667eea; transform: scale(1.1); }
+
+.task-item.completed .checkbox {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-color: transparent;
+}
+.task-item.completed .checkbox::after {
+    content: "\2713";
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Task content */
+.task-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.task-text {
+    font-size: 15px;
+    color: #2d3748;
+    word-break: break-word;
+    line-height: 1.5;
+    transition: all 0.25s;
+}
+.task-item.completed .task-text {
+    text-decoration: line-through;
+    color: #b0b8c4;
+}
+
+.task-meta {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* Priority badge */
+.badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+.badge-high { background: #fff0f0; color: #ff4d4f; }
+.badge-medium { background: #fff7e6; color: #fa8c16; }
+.badge-low { background: #f6ffed; color: #52c41a; }
+
+/* Category tag */
+.tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Due date */
+.due-date {
+    font-size: 11px;
+    color: #999;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+.due-date.overdue { color: #ff4d4f; font-weight: 600; }
+.due-date.today { color: #fa8c16; font-weight: 600; }
+
+/* Delete btn */
+.delete-btn {
+    background: none;
+    border: none;
+    color: #ccc;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 8px;
+    transition: all 0.2s;
+    opacity: 0;
+    flex-shrink: 0;
+    line-height: 1;
+    margin-top: 0;
+}
+.task-item:hover .delete-btn { opacity: 1; }
+.delete-btn:hover { color: #ff4d4f; background: #fff0f0; }
+
+/* Empty tip */
+.empty-tip {
+    text-align: center;
+    color: rgba(255,255,255,0.7);
+    margin-top: 60px;
+    font-size: 16px;
+}
+.empty-tip .icon {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 12px;
+}
+.empty-tip.hidden { display: none; }
+
+/* Tag colors */
+.tag-work { background: #e6f7ff; color: #1890ff; }
+.tag-study { background: #f9f0ff; color: #722ed1; }
+.tag-life { background: #fff0f6; color: #eb2f96; }
+.tag-sport { background: #f6ffed; color: #52c41a; }
+.tag-custom { background: #fff7e6; color: #d48806; }
+
+/* Responsive */
+@media (max-width: 480px) {
+    body { padding: 20px 10px; }
+    .header h1 { font-size: 28px; }
+    .options-row { gap: 8px; }
+    .input-row .add-btn { padding: 12px 16px; }
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Todo</h1>
+            <p id="dateDisplay"></p>
+        </div>
+
+        <div class="input-card">
+            <div class="input-row">
+                <input type="text" id="taskInput" placeholder="输入新任务..." autofocus>
+                <button class="add-btn" id="addBtn">+ 添加</button>
+            </div>
+            <div class="options-row">
+                <label>截止:</label>
+                <input type="date" id="dueDateInput">
+                <label>优先级:</label>
+                <select id="priorityInput">
+                    <option value="medium">中</option>
+                    <option value="high">高</option>
+                    <option value="low">低</option>
+                </select>
+                <label>分类:</label>
+                <select id="categoryInput">
+                    <option value="">无</option>
+                    <option value="work">工作</option>
+                    <option value="study">学习</option>
+                    <option value="life">生活</option>
+                    <option value="sport">运动</option>
+                </select>
+                <div class="tag-input-wrap">
+                    <input type="text" id="customTagInput" placeholder="自定义">
+                    <button class="tag-add-btn" id="addTagBtn">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <button class="filter-btn active" data-filter="all">全部</button>
+            <button class="filter-btn" data-filter="active">待办</button>
+            <button class="filter-btn" data-filter="completed">已完成</button>
+        </div>
+
+        <div class="stats-bar" id="statsBar"></div>
+
+        <ul class="task-list" id="taskList"></ul>
+        <div class="empty-tip" id="emptyTip">
+            <span class="icon">📝</span>
+            暂无任务，添加一个吧！
+        </div>
+    </div>
+
+    <script>
+// ========== Data ==========
+const STORAGE_KEY = 'todo_tasks_v2';
+const CUSTOM_TAGS_KEY = 'todo_custom_tags';
+let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+let customTags = JSON.parse(localStorage.getItem(CUSTOM_TAGS_KEY)) || [];
+let currentFilter = 'all';
+
+// ========== DOM ==========
+const taskInput = document.getElementById('taskInput');
+const addBtn = document.getElementById('addBtn');
+const dueDateInput = document.getElementById('dueDateInput');
+const priorityInput = document.getElementById('priorityInput');
+const categoryInput = document.getElementById('categoryInput');
+const customTagInput = document.getElementById('customTagInput');
+const addTagBtn = document.getElementById('addTagBtn');
+const taskList = document.getElementById('taskList');
+const emptyTip = document.getElementById('emptyTip');
+const statsBar = document.getElementById('statsBar');
+const dateDisplay = document.getElementById('dateDisplay');
+const filterBtns = document.querySelectorAll('.filter-btn');
+
+// ========== Helpers ==========
+const PRIORITY_LABELS = { high: '高', medium: '中', low: '低' };
+const CATEGORY_LABELS = { work: '工作', study: '学习', life: '生活', sport: '运动' };
+const CATEGORY_CLASSES = { work: 'tag-work', study: 'tag-study', life: 'tag-life', sport: 'tag-sport' };
+
+function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+}
+function saveCustomTags() {
+    localStorage.setItem(CUSTOM_TAGS_KEY, JSON.stringify(customTags));
+}
+
+function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function formatDate(str) {
+    if (!str) return '';
+    const parts = str.split('-');
+    return parts[1] + '/' + parts[2];
+}
+
+function dueDateStatus(dateStr) {
+    if (!dateStr) return '';
+    const today = todayStr();
+    if (dateStr < today) return 'overdue';
+    if (dateStr === today) return 'today';
+    return '';
+}
+
+function showDateDisplay() {
+    const d = new Date();
+    const weekdays = ['日','一','二','三','四','五','六'];
+    dateDisplay.textContent = d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日 星期' + weekdays[d.getDay()];
+}
+
+// ========== Custom Tags ==========
+function refreshCategorySelect() {
+    // Remove old custom options
+    const sel = categoryInput;
+    while (sel.options.length > 5) sel.remove(5);
+    customTags.forEach(tag => {
+        const opt = document.createElement('option');
+        opt.value = 'custom_' + tag;
+        opt.textContent = tag;
+        sel.appendChild(opt);
+    });
+}
+
+function addCustomTag() {
+    const val = customTagInput.value.trim();
+    if (!val || customTags.includes(val)) { customTagInput.value = ''; return; }
+    customTags.push(val);
+    saveCustomTags();
+    refreshCategorySelect();
+    categoryInput.value = 'custom_' + val;
+    customTagInput.value = '';
+}
+
+// ========== Task CRUD ==========
+function addTask() {
+    const text = taskInput.value.trim();
+    if (!text) return;
+    tasks.unshift({
+        id: Date.now(),
+        text: text,
+        completed: false,
+        priority: priorityInput.value,
+        category: categoryInput.value,
+        dueDate: dueDateInput.value || ''
+    });
+    save();
+    taskInput.value = '';
+    dueDateInput.value = '';
+    priorityInput.value = 'medium';
+    categoryInput.value = '';
+    taskInput.focus();
+    render();
+}
+
+function toggleTask(id) {
+    const t = tasks.find(t => t.id === id);
+    if (t) t.completed = !t.completed;
+    save();
+    render();
+}
+
+function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    save();
+    render();
+}
+
+// ========== Render ==========
+function getFilteredTasks() {
+    if (currentFilter === 'active') return tasks.filter(t => !t.completed);
+    if (currentFilter === 'completed') return tasks.filter(t => t.completed);
+    return tasks;
+}
+
+function getCategoryLabel(cat) {
+    if (!cat) return null;
+    if (CATEGORY_LABELS[cat]) return CATEGORY_LABELS[cat];
+    if (cat.startsWith('custom_')) return cat.slice(7);
+    return cat;
+}
+function getCategoryClass(cat) {
+    if (CATEGORY_CLASSES[cat]) return CATEGORY_CLASSES[cat];
+    return 'tag-custom';
+}
+
+function createTaskEl(task) {
+    const li = document.createElement('li');
+    li.className = 'task-item priority-' + task.priority + (task.completed ? ' completed' : '');
+
+    // Checkbox
+    const cb = document.createElement('div');
+    cb.className = 'checkbox';
+    cb.addEventListener('click', function() { toggleTask(task.id); });
+
+    // Content
+    const content = document.createElement('div');
+    content.className = 'task-content';
+
+    const textEl = document.createElement('div');
+    textEl.className = 'task-text';
+    textEl.textContent = task.text;
+    textEl.addEventListener('click', function() { toggleTask(task.id); });
+    textEl.style.cursor = 'pointer';
+    content.appendChild(textEl);
+
+    // Meta row
+    const meta = document.createElement('div');
+    meta.className = 'task-meta';
+
+    // Priority badge
+    const badge = document.createElement('span');
+    badge.className = 'badge badge-' + task.priority;
+    badge.textContent = PRIORITY_LABELS[task.priority] || '中';
+    meta.appendChild(badge);
+
+    // Category tag
+    const catLabel = getCategoryLabel(task.category);
+    if (catLabel) {
+        const tag = document.createElement('span');
+        tag.className = 'tag ' + getCategoryClass(task.category);
+        tag.textContent = catLabel;
+        meta.appendChild(tag);
+    }
+
+    // Due date
+    if (task.dueDate) {
+        const due = document.createElement('span');
+        const status = task.completed ? '' : dueDateStatus(task.dueDate);
+        due.className = 'due-date' + (status ? ' ' + status : '');
+        let prefix = '';
+        if (status === 'overdue') prefix = '已过期 ';
+        else if (status === 'today') prefix = '今天 ';
+        due.textContent = '📅 ' + prefix + formatDate(task.dueDate);
+        meta.appendChild(due);
+    }
+
+    content.appendChild(meta);
+
+    // Delete btn
+    const del = document.createElement('button');
+    del.className = 'delete-btn';
+    del.innerHTML = '&times;';
+    del.addEventListener('click', function() { deleteTask(task.id); });
+
+    li.append(cb, content, del);
+    return li;
+}
+
+function updateStats() {
+    const total = tasks.length;
+    const done = tasks.filter(t => t.completed).length;
+    const active = total - done;
+    statsBar.textContent = '共 ' + total + ' 项 · 待办 ' + active + ' · 已完成 ' + done;
+}
+
+function render() {
+    const filtered = getFilteredTasks();
+    taskList.innerHTML = '';
+    filtered.forEach(function(task) {
+        taskList.appendChild(createTaskEl(task));
+    });
+    emptyTip.classList.toggle('hidden', filtered.length > 0);
+    updateStats();
+}
+
+// ========== Events ==========
+addBtn.addEventListener('click', addTask);
+taskInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') addTask();
+});
+addTagBtn.addEventListener('click', addCustomTag);
+customTagInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') addCustomTag();
+});
+
+filterBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        filterBtns.forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        currentFilter = btn.getAttribute('data-filter');
+        render();
+    });
+});
+
+// ========== Init ==========
+showDateDisplay();
+refreshCategorySelect();
+render();
+    </script>
+</body>
+</html>
