@@ -113,6 +113,15 @@ body {
     font-weight: 800;
     text-shadow: 0 2px 10px rgba(0,0,0,0.15);
     letter-spacing: 2px;
+    margin-bottom: 2px;
+}
+.header-subtitle {
+    color: #fff;
+    font-size: 24px;
+    font-weight: 700;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    letter-spacing: 2px;
+    margin: 0 0 4px 0;
 }
 .header p {
     color: rgba(255,255,255,0.8);
@@ -120,11 +129,13 @@ body {
     margin-top: 6px;
 }
 .header .user-bar {
+    position: fixed;
+    top: 16px;
+    right: 20px;
     display: flex;
-    justify-content: center;
     align-items: center;
-    gap: 12px;
-    margin-top: 8px;
+    gap: 10px;
+    z-index: 100;
 }
 .header .user-email {
     color: rgba(255,255,255,0.75);
@@ -479,6 +490,7 @@ body {
     <div id="authScreen" class="container">
         <div class="header">
             <h1>Todo</h1>
+            <h2 class="header-subtitle">待办清单</h2>
             <p>登录后开始管理你的任务</p>
         </div>
         <div class="auth-card">
@@ -499,9 +511,9 @@ body {
     <div id="appScreen" class="container hidden">
         <div class="header">
             <h1>Todo</h1>
+            <h2 class="header-subtitle">待办清单</h2>
             <p id="dateDisplay"></p>
             <div class="user-bar">
-                <span class="user-email" id="userEmail"></span>
                 <button class="logout-btn" id="logoutBtn">退出登录</button>
             </div>
         </div>
